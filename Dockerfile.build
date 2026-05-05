@@ -1,0 +1,34 @@
+FROM eclipse-temurin:17-noble
+
+# plugin/mozc/src/main/cpp/fcitx5-mozc/protobuf/src/google/protobuf/stubs/common.h
+# 47:#define GOOGLE_PROTOBUF_VERSION 7034001
+# 7034001 is v34.1
+ARG PROTOC_VER="34.1"
+ARG ANDROID_SDK_TOOLS="12266719"
+ARG NDK_CMAKE_VER="3.31.6"
+ARG UBUNTU_ARCHIVE_MIRROR="http://archive.ubuntu.com/ubuntu/"
+ENV ANDROID_HOME=/home/user/.android/sdk
+ENV ANDROID_SDK_ROOT=${ANDROID_HOME}
+ENV PATH=${PATH}:${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin
+
+RUN sed -i "s%URIs: .*%URIs: ${UBUNTU_ARCHIVE_MIRROR}%g" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
+    && apt-get install -y unzip extra-cmake-modules gettext git build-essential cmake clang ninja-build extra-cmake-modules libfmt-dev libuv1-dev python3 \
+    && ln -s /usr/bin/python3 /usr/bin/python
+
+WORKDIR /usr/local/src
+RUN wget -O protoc.zip https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VER}/protoc-${PROTOC_VER}-linux-x86_64.zip \
+    && unzip protoc.zip \
+    && mv bin/protoc /usr/bin/protoc \
+    && cp -rf include/* /usr/include/
+
+USER ubuntu
+WORKDIR /home/user/.android/sdk
+RUN wget -O android-sdk.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip \
+    && unzip -d cmdline-tools android-sdk.zip \
+    && mv ./cmdline-tools/cmdline-tools ./cmdline-tools/latest \
+    && rm android-sdk.zip \
+    && yes | sdkmanager --licenses >/dev/null \
+    && yes | sdkmanager --install "cmake;${NDK_CMAKE_VER}"
+
+WORKDIR /build
