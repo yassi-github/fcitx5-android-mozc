@@ -16,6 +16,7 @@ find_package(Fcitx5Module MODULE)
 
 include_directories(mozc
 	"${CMAKE_CURRENT_SOURCE_DIR}/fcitx5-mozc"
+        "${CMAKE_CURRENT_SOURCE_DIR}/fcitx5-mozc/build"
         "${PROJECT_SOURCE_DIR}/../../../../../lib/fcitx5/build/headers/usr/include"
         "${PROJECT_SOURCE_DIR}/../../../../../lib/fcitx5/build/headers/usr/include/Fcitx5/Module"
 )
